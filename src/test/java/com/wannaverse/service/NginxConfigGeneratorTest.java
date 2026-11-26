@@ -84,6 +84,20 @@ class NginxConfigGeneratorTest {
     }
 
     @Test
+    void largeResponseHeadersFitTheProxyBuffers() {
+        String conf =
+                generator.generateFullConfig(
+                        new IngressConfig(),
+                        List.of(route("a.example.com", "/", IngressRoute.TlsMode.NONE)),
+                        Map.of());
+        assertTrue(conf.contains("proxy_buffer_size 16k;"));
+        assertTrue(conf.contains("proxy_buffers 8 16k;"));
+        assertTrue(conf.contains("proxy_busy_buffers_size 32k;"));
+        // Set once for the whole http block, before any server.
+        assertTrue(conf.indexOf("proxy_buffer_size 16k;") < conf.indexOf("server {"));
+    }
+
+    @Test
     void protectedRoutesGetASignInPageAndAcceptBasicAuth() {
         IngressRoute r = route("a.example.com", "/", IngressRoute.TlsMode.NONE);
         r.setId("1b2c3d4e-0000-4000-8000-000000000001");

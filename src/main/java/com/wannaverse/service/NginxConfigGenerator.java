@@ -114,6 +114,11 @@ public class NginxConfigGenerator {
             keepalive_timeout 65;
             server_tokens off;
             client_max_body_size 1g;
+            # Room for large response headers (several Set-Cookie headers from session
+            # cookies); the 4k default fails them with "upstream sent too big header".
+            proxy_buffer_size 16k;
+            proxy_buffers 8 16k;
+            proxy_busy_buffers_size 32k;
 
             # Docker's embedded DNS: resolve containers at request time.
             resolver 127.0.0.11 valid=10s ipv6=off;
